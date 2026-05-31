@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="es">
+<head></head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🌊 Quiz Microplásticos</title>
+
+<style>
+
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:'Segoe UI',sans-serif;
+}
+
+body{
+overflow:hidden;
+background:linear-gradient(-45deg,#ffd1ea,#9ed8ff,#ffc7ef,#b2e5ff);
+background-size:400% 400%;
+animation:fondo 12s ease infinite;
+}
+
+@keyframes fondo{
+0%{background-position:0% 50%;}
+50%{background-position:100% 50%;}
+100%{background-position:0% 50%;}
+}
+
+.bubble{
+position:absolute;
+bottom:-100px;
+background:rgba(255,255,255,.25);
+border-radius:50%;
+animation:subir linear infinite;
+}
+
+@keyframes subir{
+0%{
+transform:translateY(0);
+}
+100%{
+transform:translateY(-120vh);
+}
+}
+
+#loading{
+position:fixed;
+width:100%;
+height:100%;
+display:flex;
+justify-content:center;
+align-items:center;
+flex-direction:column;
+background:linear-gradient(135deg,#ffd1ea,#9ed8ff);
+z-index:999;
+}
+
+.loader{
+width:100px;
+height:100px;
+border:10px solid white;
+border-top:10px solid #ff4ea3;
+border-radius:50%;
+animation:girar 1s linear infinite;
+}
+
+@keyframes girar{
+100%{
+transform:rotate(360deg);
+}
+}
+
+#loading h1{
+margin-top:20px;
+color:white;
+font-size:35px;
+animation:latido 1s infinite;
+}
+
+@keyframes latido{
+50%{
+transform:scale(1.1);
+}
+}
+
+.card{
+width:90%;
+max-width:900px;
+margin:20px auto;
+background:white;
+padding:25px;
+border-radius:25px;
+box-shadow:0 10px 25px rgba(0,0,0,.2);
+}
+
+#menu{
+display:none;
+text-align:center;
+margin-top:40px;
+}
+
+.emojis{
+font-size:60px;
+animation:flotar 2s infinite;
+}
+
+@keyframes flotar{
+50%{
+transform:translateY(-10px);
+}
+}
+
+.btn{
+background:#ff4ea3;
+color:white;
+border:none;
+padding:15px 25px;
+font-size:18px;
+border-radius:15px;
+cursor:pointer;
+margin-top:20px;
+}
+
+.btn:hover{
+transform:scale(1.05);
+}
+
+#quiz,
+#resultado{
+display:none;
+}
+
+</style>
+</head>
+
+<body>
+
+<div id="loading">
+<div class="loader"></div>
+<h1>🌊✨ Cargando Quiz... 🏝️🏖️</h1>
+</div>
+
+<div id="menu" class="card">
+
+<div class="emojis">
+🌊 ✨ 🏊 🏞️ 🏝️ 🏖️
+</div>
+
+<h1>QUIZ DE MICROPLÁSTICOS</h1>
+
+<p>
+¿Listo para poner a prueba tus conocimientos?
+</p>
+
+<button class="btn" onclick="iniciarQuiz()">
+COMENZAR
+</button>
+
+</div>
+<div id="quiz" class="card">
+
+<div style="display:flex;justify-content:space-between;align-items:center;">
+
+<div>
+<h3 id="contador">Pregunta 1/10</h3>
+<p>⭐ Puntos: <span id="puntos">0</span></p>
+</div>
+
+<div id="timerCircle">
+<span id="timer">10</span>
+</div>
+
+</div>
+
+<br>
+
+<div id="barra">
+<div id="progreso"></div>
+</div>
+
+<br>
+
+<img
+id="imagenPregunta"
+src=""
+style="
+width:100%;
+max-height:250px;
+object-fit:cover;
+border-radius:20px;
+display:none;
+">
+
+<h2 id="pregunta"></h2>
+
+<div id="opciones"></div>
+
+</div>
+
+<div id="resultado" class="card">
+
+<div id="medalla" style="font-size:90px;">
+🏆
+</div>
+
+<h1>Resultado Final</h1>
+
+<h2 id="puntajeFinal"></h2>
+
+<button class="btn" onclick="location.reload()">
+Jugar otra vez
+</button>
+
+</div>
+
+<style>
+
+#timerCircle{
+width:90px;
+height:90px;
+border-radius:50%;
+border:8px solid #ff4ea3;
+display:flex;
+justify-content:center;
+align-items:center;
+font-size:30px;
+font-weight:bold;
+}
+
+#barra{
+width:100%;
+height:20px;
+background:#ddd;
+border-radius:20px;
+overflow:hidden;
+}
+
+#progreso{
+height:100%;
+width:0%;
+background:linear-gradient(
+90deg,
+#ff4ea3,
+#4da6ff
+);
+}
+
+.opcion{
+width:100%;
+padding:15px;
+margin:10px 0;
+border:none;
+border-radius:15px;
+background:#eef6ff;
+cursor:pointer;
+font-size:17px;
+transition:.3s;
+}
+
+.opcion:hover{
+transform:scale(1.02);
+}
+
+.correcta{
+background:#8ff0a4 !important;
+}
+
+.incorrecta{
+background:#ff9f9f !important;
+}
+
+</style>
+<script>
+
+const preguntas=[
+
+{
+pregunta:"¿Dónde se encuentra la Gran Mancha de Basura del Pacífico?",
+imagen:"https://images.unsplash.com/photo-1500375592092-40eb2168fd21",
+opciones:[
+"Océano Atlántico",
+"Pacífico Norte",
+"Mar Mediterráneo",
+"Océano Índico"
+],
+correcta:1
+},
+
+{
+pregunta:"¿Qué río transporta enormes cantidades de plástico al océano?",
+imagen:"https://images.unsplash.com/photo-1441974231531-c6227db76b6e",
+opciones:[
+"Yangtsé",
+"Sena",
+"Támesis",
+"Loira"
+],
+correcta:0
+},
+
+{
+pregunta:"¿Qué país genera una de las mayores cantidades de residuos plásticos?",
+imagen:"https://images.unsplash.com/photo-1518391846015-55a9cc003b25",
+opciones:[
+"Islandia",
+"China",
+"Noruega",
+"Suiza"
+],
+correcta:1
+},
+
+{
+pregunta:"¿Qué animal suele confundir plástico con alimento?",
+imagen:"https://images.unsplash.com/photo-1437622368342-7a3d73a34c8f",
+opciones:[
+"Tortuga marina",
+"Caballo",
+"Perro",
+"Conejo"
+],
+correcta:0
+},
+
+{
+pregunta:"¿Qué porcentaje aproximado del plástico mundial se recicla?",
+imagen:"https://images.unsplash.com/photo-1532996122724-e3c354a0b15b",
+opciones:[
+"9%",
+"45%",
+"70%",
+"90%"
+],
+correcta:0
+},
+
+{
+pregunta:"¿Qué prenda libera muchas microfibras plásticas?",
+imagen:"https://images.unsplash.com/photo-1521572163474-6864f9cf17ab",
+opciones:[
+"Poliéster",
+"Algodón",
+"Lana",
+"Seda"
+],
+correcta:0
+},
+
+{
+pregunta:"¿Cuánto puede tardar una botella plástica en degradarse?",
+imagen:"https://images.unsplash.com/photo-1520607162513-77705c0f0d4a",
+opciones:[
+"50 años",
+"100 años",
+"450 años",
+"20 años"
+],
+correcta:2
+},
+
+{
+pregunta:"¿Cuál es una fuente de microplásticos primarios?",
+imagen:"https://images.unsplash.com/photo-1556228720-195a672e8a03",
+opciones:[
+"Microesferas cosméticas",
+"Rocas",
+"Arena",
+"Corales"
+],
+correcta:0
+},
+
+{
+pregunta:"¿Cómo llegan los microplásticos al agua potable?",
+imagen:"https://images.unsplash.com/photo-1502741338009-cac2772e18bc",
+opciones:[
+"Aguas residuales",
+"Volcanes",
+"Truenos",
+"Rayos UV"
+],
+correcta:0
+},
+
+{
+pregunta:"¿Qué actividad libera microplásticos constantemente?",
+imagen:"https://images.unsplash.com/photo-1512436991641-6745cdb1723f",
+opciones:[
+"Lavar ropa sintética",
+"Leer",
+"Dormir",
+"Caminar"
+],
+correcta:0
+}
+
+];
+
+let actual=0;
+let puntos=0;
+let tiempo=10;
+let intervalo;
+
+const sonidoCorrecto=
+new Audio("https://www.soundjay.com/buttons/sounds/button-09.mp3");
+
+const sonidoIncorrecto=
+new Audio("https://www.soundjay.com/buttons/sounds/button-10.mp3");
+function iniciarQuiz(){
+
+document.getElementById("menu").style.display="none";
+document.getElementById("quiz").style.display="block";
+
+mostrarPregunta();
+
+}
+
+function mostrarPregunta(){
+
+if(actual>=preguntas.length){
+
+mostrarResultado();
+return;
+
+}
+
+let preguntaActual=preguntas[actual];
+
+document.getElementById("contador").innerText=
+"Pregunta "+(actual+1)+"/10";
+
+document.getElementById("pregunta").innerText=
+preguntaActual.pregunta;
+
+document.getElementById("imagenPregunta").src=
+preguntaActual.imagen;
+
+document.getElementById("imagenPregunta").style.display=
+"block";
+
+document.getElementById("progreso").style.width=
+(actual*10)+"%";
+
+let html="";
+
+preguntaActual.opciones.forEach((op,index)=>{
+
+html+=`
+<button
+class="opcion"
+onclick="verificar(${index},this)">
+${op}
+</button>
+`;
+
+});
+
+document.getElementById("opciones").innerHTML=html;
+
+iniciarTemporizador();
+
+}
+
+function iniciarTemporizador(){
+
+clearInterval(intervalo);
+
+tiempo=10;
+
+document.getElementById("timer").innerText=tiempo;
+
+intervalo=setInterval(()=>{
+
+tiempo--;
+
+document.getElementById("timer").innerText=tiempo;
+
+if(tiempo<=0){
+
+clearInterval(intervalo);
+
+actual++;
+
+mostrarPregunta();
+
+}
+
+},1000);
+
+}
+
+function verificar(indice,boton){
+
+clearInterval(intervalo);
+
+if(indice===preguntas[actual].correcta){
+
+puntos++;
+
+document.getElementById("puntos").innerText=puntos;
+
+boton.classList.add("correcta");
+
+sonidoCorrecto.play();
+
+}else{
+
+boton.classList.add("incorrecta");
+
+sonidoIncorrecto.play();
+
+}
+
+setTimeout(()=>{
+
+actual++;
+
+mostrarPregunta();
+
+},1000);
+
+}
+
+function mostrarResultado(){
+
+document.getElementById("quiz").style.display="none";
+
+document.getElementById("resultado").style.display="block";
+
+document.getElementById("puntajeFinal").innerText=
+"Obtuviste "+puntos+" de 10 puntos";
+
+if(puntos>=9){
+
+document.getElementById("medalla").innerText="🥇";
+
+}
+else if(puntos>=6){
+
+document.getElementById("medalla").innerText="🥈";
+
+}
+else{
+
+document.getElementById("medalla").innerText="🥉";
+
+}
+
+}
+
+setTimeout(()=>{
+
+document.getElementById("loading").style.display="none";
+
+document.getElementById("menu").style.display="block";
+
+},3000);
+
+for(let i=0;i<45;i++){
+
+let burbuja=document.createElement("div");
+
+burbuja.className="bubble";
+
+let tamaño=Math.random()*80+20;
+
+burbuja.style.width=tamaño+"px";
+burbuja.style.height=tamaño+"px";
+
+burbuja.style.left=Math.random()*100+"vw";
+
+burbuja.style.animationDuration=
+(Math.random()*10+5)+"s";
+
+document.body.appendChild(burbuja);
+
+}
+
+</script>
+
+</body>
+</html>
